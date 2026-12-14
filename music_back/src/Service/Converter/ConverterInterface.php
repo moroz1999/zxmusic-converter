@@ -9,7 +9,6 @@ use ZxMusic\Dto\ConversionResult;
 interface ConverterInterface
 {
     /**
-     * @param ConversionConfig $config
      * @return ConversionResult[]
      */
     public function convert(ConversionConfig $config): array;

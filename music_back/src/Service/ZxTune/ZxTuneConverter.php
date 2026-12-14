@@ -31,7 +31,7 @@ readonly class ZxTuneConverter implements ConverterInterface
         $output = [];
         $filenameArg = escapeshellarg('filename=' . $config->resultDir . $config->baseName . '_[Subpath],bitrate=320');
         $command = sprintf(
-            '%s --quiet --core-options aym.interpolation=2,aym.clockrate=%d,aym.type=%d,aym.layout=%d --frameduration=%d --mp3 %s %s 2>&1',
+            '%s --quiet --core-options aym.interpolation=2,aym.clockrate=%d,aym.type=%d,aym.layout=%d --frameduration=%d --ogg %s %s 2>&1',
             escapeshellcmd($this->converterPath),
             $config->frequency,
             $config->chipType,
@@ -69,8 +69,8 @@ readonly class ZxTuneConverter implements ConverterInterface
                     $info = [];
                 }
                 $fileName = pathinfo($baseName, PATHINFO_FILENAME);
-                $info['mp3Name'] = $fileName . (isset($matches[2]) ? str_ireplace(['/', '#'], ['_', '_'], $matches[2]) : '') . '.mp3';
-                $info['convertedFile'] = $fileName . '_' . (isset($matches[2]) ? str_ireplace('/', '_', $matches[2]) : '') . '.mp3';
+                $info['mp3Name'] = $fileName . (isset($matches[2]) ? str_ireplace(['/', '#'], ['_', '_'], $matches[2]) : '') . '.ogg';
+                $info['convertedFile'] = $fileName . '_' . (isset($matches[2]) ? str_ireplace('/', '_', $matches[2]) : '') . '.ogg';
             }
             $this->fillInfoFromLine($line, $info);
         }
@@ -110,7 +110,7 @@ readonly class ZxTuneConverter implements ConverterInterface
 
         foreach ($patterns as $key => $pattern) {
             if (preg_match($pattern, $line, $matches)) {
-                $info[$key] = mb_convert_encoding($matches[1], 'Windows-1251', 'UTF-8');
+                $info[$key] = $matches[1];
             }
         }
     }

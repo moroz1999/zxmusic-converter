@@ -64,8 +64,6 @@ readonly class Converter
 
     /**
      * @param ConversionResult[] $result
-     * @param ConversionConfig $config
-     * @return void
      */
     private function moveGeneratedFiles(array $result, ConversionConfig $config): void
     {
@@ -74,8 +72,8 @@ readonly class Converter
             $newPath = $this->pathConfig->musicPath . $item->mp3Name;
 
             $this->logger->debug('Moving converted file', [
-                'from'   => $resultPathFile,
-                'to'     => $newPath,
+                'from' => $resultPathFile,
+                'to' => $newPath,
                 'exists' => is_file($resultPathFile),
             ]);
 
@@ -84,11 +82,20 @@ readonly class Converter
             } else {
                 $dirFiles = glob($config->resultDir . '*') ?: [];
                 $this->logger->error('Converted file not found, cannot move', [
-                    'expected'  => $resultPathFile,
+                    'expected' => $resultPathFile,
                     'resultDir' => $config->resultDir,
-                    'dirFiles'  => array_map('basename', $dirFiles),
+                    'dirFiles' => array_map('basename', $dirFiles),
                 ]);
             }
+
+            $mp3File = str_replace('.ogg', '.mp3', $item->mp3Name);
+            if ($mp3File) {
+                $oldMp3Path = $this->pathConfig->musicPath . $mp3File;
+                if (is_file($oldMp3Path)) {
+                    unlink($oldMp3Path);
+                }
+            }
+
         }
     }
 

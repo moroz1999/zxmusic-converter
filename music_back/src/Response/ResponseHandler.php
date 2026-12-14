@@ -15,7 +15,7 @@ class ResponseHandler
      */
     private function sendResponse(ApiResponse $response): void
     {
-        $jsonData = json_encode($response, JSON_THROW_ON_ERROR);
+        $jsonData = json_encode($response, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE);
         $gzipContent = gzencode($jsonData, 3);
 
         header('Content-Type: application/json');
