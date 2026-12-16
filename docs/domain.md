@@ -9,14 +9,16 @@ PHP web application that converts ZX Spectrum native audio formats to MP3. Acts 
 | Extension | Tracker / Tool     | Converter class       | Pipeline                           |
 |-----------|--------------------|-----------------------|------------------------------------|
 | `*` (default) | ZX Spectrum trackers (PT3, STC, AYC, PSG, NSF, VTX, etc.) | `ZxTuneConverter`   | file → zxtune123.exe → MP3         |
-| `.aks` v1  | Arkos Tracker 1    | `Arkos1Converter`     | file → AKSToYM.exe → YM → zxtune123.exe → MP3 |
-| `.aks` v2  | Arkos Tracker 2    | `Arkos2Converter`     | file → SongToWav.exe → WAV → ffmpeg → MP3 |
-| `.fur`     | Furnace Tracker    | `FurnaceConverter`    | file → furnace.exe → WAV → ffmpeg → MP3 |
-| `.chp`     | ChipNSfx           | `ChipNSfxConverter`   | file → CHIPNSFX.EXE → WAV → ffmpeg → MP3 |
+| `.aks` v1  | Arkos Tracker 1    | `Arkos1Converter`     | file → SongToYm → YM → zxtune123 → OGG |
+| `.aks` v2/v3 | Arkos Tracker 2/3 | `Arkos2Converter`     | file → SongToWav → WAV → ffmpeg → MP3 |
+| `.fur`     | Furnace Tracker    | `FurnaceConverter`    | file → furnace → WAV → ffmpeg → MP3 |
+| `.chp`     | ChipNSfx           | `ChipNSfxConverter`   | file → chipnsfx → WAV → ffmpeg → MP3 |
+| `.daw`, `.ndr` | NextDAW        | `NextDawConverter`    | file → nextdaw2wav → WAV → ffmpeg → MP3, see [nextdaw.md](nextdaw.md) |
 
 **Version detection for `.aks`**: The file is a ZIP or GZIP archive wrapping an XML document.
 - **Arkos 1** XML: no namespace, has `<Version>`, `<Name>`, `<Author>`, `<MasterFrequency>` elements.
 - **Arkos 2** XML: has `aks:` XML namespace, with `aks:title` and `aks:author` elements.
+- **Arkos 3** XML: declares the `aks:` namespace, but its elements are not prefixed. Handled as Arkos 2.
 
 ---
 
@@ -68,18 +70,45 @@ ZxTune multi-subtune files produce multiple `ConversionResult` entries (one per 
 
 ## Binaries
 
-All binaries are Windows `.exe` files located under `binaries/`:
+The hosting has no Docker, Wine or Mono, so every binary in use is a Linux x86_64 build under `binaries/`.
+They must keep the executable bit (stored in git; restore with `chmod +x` after an FTP upload):
 
 | Path                                | Used by             |
 |-------------------------------------|---------------------|
 | `binaries/zxtune/zxtune123`         | `ZxTuneConverter`   |
-| `binaries/arkos1/Tools/AKSToYM.exe` | `Arkos1Converter`   |
-| `binaries/arkos2/tools/SongToWav.exe` | `Arkos2Converter` |
-| `binaries/chipnsfx/CHIPNSFX.EXE`   | `ChipNSfxConverter` |
-| `binaries/furnace/furnace.exe`      | `FurnaceConverter`  |
-| `binaries/ffmpeg/bin/ffmpeg.exe`    | `FfmpegConverter`   |
+| `binaries/arkos2/tools/SongToYm`    | `Arkos1Converter`   |
+| `binaries/arkos2/tools/SongToWav`   | `Arkos2Converter`   |
+| `binaries/chipnsfx/chipnsfx`        | `ChipNSfxConverter` |
+| `binaries/furnace/furnace`          | `FurnaceConverter`  |
+| `binaries/nextdaw/nextdaw2wav`      | `NextDawConverter`  |
+| `binaries/ffmpeg/ffmpeg`            | `FfmpegConverter`   |
 
-`FfmpegConverter` is a shared dependency used by Arkos2, Furnace, and ChipNSfx to encode WAV → MP3 at 320 kbps stereo (`-ab 320k -joint_stereo 0 -ac 2`).
+`FfmpegConverter` is a shared dependency used by Arkos2, Furnace, ChipNSfx and NextDAW to encode WAV → MP3 at 320 kbps stereo (`-ab 320k -joint_stereo 0 -ac 2`).
+
+### Static builds
+
+`chipnsfx`, `furnace`, `ffmpeg` and `nextdaw2wav` (built from `tools/nextdaw2wav`) are fully static and need no system libraries. `SongToYm` and `SongToWav` are
+upstream Arkos Tracker 3 builds and need glibc 2.29 or newer. Build recipe (Debian 13 container):
+
+```sh
+apt-get install -y --no-install-recommends build-essential cmake git ca-certificates nasm pkg-config libmp3lame-dev python3-minimal
+
+# chipnsfx: DEBUG drops the tracker UI and SDL2, leaving the command line converter
+gcc -DDEBUG -O2 -static -s -xc CHIPNSFX.C -o chipnsfx
+
+# furnace v0.6.8.3 (clone with submodules): no GUI, no audio output
+cmake -S furnace -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_GUI=OFF -DUSE_SDL2=OFF -DUSE_RTMIDI=OFF -DWITH_JACK=OFF \
+    -DWITH_PORTAUDIO=OFF -DWITH_LOCALE=OFF -DUSE_BACKWARD=OFF -DWITH_RENDER_OPENGL=OFF -DWITH_RENDER_OPENGL1=OFF \
+    -DWITH_RENDER_SDL=OFF -DCMAKE_EXE_LINKER_FLAGS=-static
+cmake --build build -j"$(nproc)"
+
+# ffmpeg n7.1.1: WAV to MP3 only
+./configure --disable-everything --disable-autodetect --disable-doc --disable-network --disable-ffplay --disable-ffprobe \
+    --enable-libmp3lame --enable-demuxer=wav --enable-decoder=pcm_u8,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le \
+    --enable-encoder=libmp3lame --enable-muxer=mp3 --enable-protocol=file --enable-filter=aresample,aformat,anull \
+    --enable-swresample --extra-ldflags=-static --extra-libs=-lm
+make -j"$(nproc)"
+```
 
 ### ZxTune build
 

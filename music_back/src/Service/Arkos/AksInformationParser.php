@@ -85,9 +85,11 @@ readonly class AksInformationParser
         $xml = simplexml_load_string($xmlContent);
 
         if ($xml !== false) {
-            $namespaces = $xml->getNamespaces(true);
+            $namespaces = $xml->getDocNamespaces();
             if (isset($namespaces['aks'])) {
-                $aks = $xml->children($namespaces['aks']);
+                $prefixedElements = $xml->children($namespaces['aks']);
+                // Arkos Tracker 3 declares the namespace but does not prefix its elements.
+                $aks = count($prefixedElements) > 0 ? $prefixedElements : $xml;
                 return new ParsedInformation(
                     (string)($aks->title ?? ''),
                     (string)($aks->author ?? ''),
@@ -96,7 +98,7 @@ readonly class AksInformationParser
                     null
                 );
             }
-            if ($xml->Version !== null) {
+            if (isset($xml->Version)) {
                 return new ParsedInformation(
                     (string)($xml->Name ?? ''),
                     (string)($xml->Author ?? ''),

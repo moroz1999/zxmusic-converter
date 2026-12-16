@@ -6,6 +6,9 @@ RUN apt-get update && apt-get install -y \
         libzip-dev \
         unzip \
         libmp3lame0 \
+        libogg0 \
+        libvorbis0a \
+        libvorbisenc2 \
     && docker-php-ext-install zip \
     && if [ "$XDEBUG" = "true" ]; then \
         pecl install xdebug \

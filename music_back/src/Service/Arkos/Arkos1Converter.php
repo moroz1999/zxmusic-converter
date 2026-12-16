@@ -42,7 +42,7 @@ readonly class Arkos1Converter implements ConverterInterface
 
         if (!is_file($ymPath)) {
             throw new ConversionException(
-                'AKSToYM failed to produce YM file: ' . $ymName . PHP_EOL . implode(PHP_EOL, $output)
+                'SongToYm failed to produce YM file: ' . $ymName . PHP_EOL . implode(PHP_EOL, $output)
             );
         }
 

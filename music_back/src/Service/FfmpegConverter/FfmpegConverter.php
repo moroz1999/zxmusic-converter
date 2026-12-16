@@ -25,7 +25,7 @@ readonly class FfmpegConverter
 
         $output = [];
         $command = sprintf(
-            '%s -i %s -ab 320k -joint_stereo 0 -ac 2 %s 2>&1',
+            '%s -nostdin -y -i %s -ab 320k -joint_stereo 0 -ac 2 %s 2>&1',
             escapeshellcmd($this->converterPath),
             escapeshellarg($wavPath),
             escapeshellarg($mp3Path),

@@ -89,7 +89,7 @@ readonly class Converter
             }
 
             $mp3File = str_replace('.ogg', '.mp3', $item->mp3Name);
-            if ($mp3File) {
+            if ($mp3File !== $item->mp3Name) {
                 $oldMp3Path = $this->pathConfig->musicPath . $mp3File;
                 if (is_file($oldMp3Path)) {
                     unlink($oldMp3Path);

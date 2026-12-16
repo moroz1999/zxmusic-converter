@@ -27,6 +27,7 @@ Read ONLY the documents relevant to your task.
 
 ### Core Documentation
 - **[docs/domain.md](docs/domain.md)** - Project domain and entities
+- **[docs/nextdaw.md](docs/nextdaw.md)** - NextDAW formats, playback and the `nextdaw2wav` tool
 
 ### Backend (PHP)
 - **[docs/php.md](docs/php.md)** - PHP coding standards, DDD, SOLID, immutability, type safety
@@ -66,31 +67,33 @@ zxmusic-converter/
 │   │       ├── Directories.php     # Utility: creates directories recursively
 │   │       ├── Arkos/
 │   │       │   ├── AksInformationParser.php  # Extracts XML from .aks (ZIP or GZIP), parses title/author/version/frequency
-│   │       │   ├── Arkos1Converter.php       # .aks v1: AKSToYM.exe → YM → ZxTuneConverter → MP3
-│   │       │   ├── Arkos2Converter.php       # .aks v2: SongToWav.exe → WAV → FfmpegConverter → MP3
+│   │       │   ├── Arkos1Converter.php       # .aks v1: SongToYm → YM → ZxTuneConverter → MP3
+│   │       │   ├── Arkos2Converter.php       # .aks v2/v3: SongToWav → WAV → FfmpegConverter → MP3
 │   │       │   ├── ParsedInformation.php     # DTO: title, author, formatVersion, frequency, trackerVersion
 │   │       │   ├── Version.php               # Enum: VERSION1 | VERSION2
 │   │       │   └── VersionResolver.php       # Delegates to AksInformationParser to detect Arkos version
 │   │       ├── ChipNSfx/
-│   │       │   └── ChipNSfxConverter.php     # .chp: CHIPNSFX.EXE -w → WAV → FfmpegConverter → MP3
+│   │       │   └── ChipNSfxConverter.php     # .chp: chipnsfx -w → WAV → FfmpegConverter → MP3
 │   │       ├── Converter/
 │   │       │   ├── Converter.php             # Orchestrator: resolve type → get converter → convert → move → cleanup
 │   │       │   ├── ConverterInterface.php    # convert(ConversionConfig): ConversionResult[]
-│   │       │   ├── ConverterType.php         # Enum: ZXTUNE | ARKOS1 | ARKOS2 | FURNACE | CHIPNSFX
+│   │       │   ├── ConverterType.php         # Enum: ZXTUNE | ARKOS1 | ARKOS2 | FURNACE | CHIPNSFX | NEXTDAW
 │   │       │   └── ConverterTypeResolver.php # Maps file extension to ConverterType; detects Arkos version for .aks
 │   │       ├── FfmpegConverter/
-│   │       │   └── FfmpegConverter.php       # WAV → MP3 via ffmpeg (320 kbps stereo, shared by Arkos2/Furnace/ChipNSfx)
+│   │       │   └── FfmpegConverter.php       # WAV → MP3 via ffmpeg (320 kbps stereo, shared by Arkos2/Furnace/ChipNSfx/NextDaw)
 │   │       ├── Furnace/
-│   │       │   └── FurnaceConverter.php      # .fur: furnace.exe -output → WAV → FfmpegConverter → MP3
+│   │       │   └── FurnaceConverter.php      # .fur: furnace -output → WAV → FfmpegConverter → MP3
+│   │       ├── NextDaw/
+│   │       │   └── NextDawConverter.php      # .daw/.ndr: nextdaw2wav → WAV → FfmpegConverter → MP3
 │   │       └── ZxTune/
 │   │           └── ZxTuneConverter.php       # Default: zxtune123.exe with AY chip params → MP3; parses multi-subtune output
 │   ├── binaries/
-│   │   ├── arkos1/Tools/AKSToYM.exe
-│   │   ├── arkos2/tools/SongToWav.exe
-│   │   ├── chipnsfx/CHIPNSFX.EXE
-│   │   ├── ffmpeg/bin/ffmpeg.exe
-│   │   ├── furnace/furnace.exe
-│   │   └── zxtune/zxtune123.exe (Linux build for Docker; .exe for Windows dev)
+│   │   ├── arkos2/tools/SongToYm, SongToWav
+│   │   ├── chipnsfx/chipnsfx
+│   │   ├── ffmpeg/ffmpeg
+│   │   ├── furnace/furnace
+│   │   ├── nextdaw/nextdaw2wav
+│   │   └── zxtune/zxtune123    # All binaries are Linux x86_64 builds, see docs/domain.md
 │   ├── uploads/                # Uploaded originals (kept, organized by ID)
 │   ├── result/                 # Temporary conversion intermediates (cleaned up per request)
 │   ├── vendor/                 # Composer dependencies (install locally: composer install)
@@ -99,9 +102,12 @@ zxmusic-converter/
 │   ├── apache.conf             # DocumentRoot → /var/www/html/music
 │   ├── php.ini
 │   └── xdebug.ini
+├── tools/
+│   └── nextdaw2wav/            # C++ source of the NextDAW renderer, see docs/nextdaw.md
 ├── docker-compose.yml          # Mounts repo root as /var/www/html; no rebuild needed for PHP changes
 ├── Dockerfile
 ├── docs/
+│   ├── nextdaw.md              # NextDAW formats and rendering
 │   ├── domain.md               # Domain knowledge: formats, pipelines, chip params, runtime dirs
 │   ├── php.md                  # PHP coding standards
 │   └── testing.md              # Testing rules

@@ -32,7 +32,7 @@ readonly class ChipNSfxConverter implements ConverterInterface
         $wavPath = $config->resultDir . $wavName;
         $output = [];
         $command = sprintf(
-            '%s -w %s %s 2>&1',
+            '%s -q -w %s %s 2>&1',
             escapeshellcmd($this->converterPath),
             escapeshellarg($config->originalFilePath),
             escapeshellarg($wavPath),

@@ -10,4 +10,5 @@ enum ConverterType: string
     case ARKOS2 = 'arkos2';
     case FURNACE = 'furnace';
     case CHIPNSFX = 'chipnsfx';
+    case NEXTDAW = 'nextdaw';
 }

@@ -29,6 +29,7 @@ readonly final class ConverterTypeResolver
             'fur' => ConverterType::FURNACE,
             'aks' => ConverterType::ARKOS2,
             'chp' => ConverterType::CHIPNSFX,
+            'daw', 'ndr' => ConverterType::NEXTDAW,
             default => ConverterType::ZXTUNE
         };
 

@@ -4,3 +4,5 @@
 /music_back/uploads/
 /music_back/result/
 /music_back/logs/
+/tools/nextdaw2wav/**/*.o
+/tools/nextdaw2wav/nextdaw2wav

@@ -22,6 +22,7 @@ use ZxMusic\Service\ChipNSfx\ChipNSfxConverter;
 use ZxMusic\Service\Converter\ConverterType;
 use ZxMusic\Service\FfmpegConverter\FfmpegConverter;
 use ZxMusic\Service\Furnace\FurnaceConverter;
+use ZxMusic\Service\NextDaw\NextDawConverter;
 use ZxMusic\Service\ZxTune\ZxTuneConverter;
 use function DI\create;
 
@@ -63,7 +64,7 @@ class ContainerSetup
             },
             Arkos1Converter::class => static function (ContainerInterface $container) use ($rootPath) {
                 return new Arkos1Converter(
-                    $rootPath . 'binaries/arkos1/Tools/AKSToYM.exe',
+                    $rootPath . 'binaries/arkos2/tools/SongToYm',
                     $container->get(ZxTuneConverter::class),
                     $container->get(AksInformationParser::class),
                 );
@@ -77,14 +78,19 @@ class ContainerSetup
             },
             ChipNSfxConverter::class => static function (ContainerInterface $container) use ($rootPath) {
                 return new ChipNSfxConverter(
-                    $rootPath . 'binaries/chipnsfx/CHIPNSFX.EXE',
+                    $rootPath . 'binaries/chipnsfx/chipnsfx',
+                    $container->get(FfmpegConverter::class),
+                );
+            },
+            NextDawConverter::class => static function (ContainerInterface $container) use ($rootPath) {
+                return new NextDawConverter(
+                    $rootPath . 'binaries/nextdaw/nextdaw2wav',
                     $container->get(FfmpegConverter::class),
                 );
             },
             FfmpegConverter::class => static function () use ($rootPath) {
                 return new FfmpegConverter(
-//                    $rootPath . 'binaries/ffmpeg/bin/ffmpeg.exe'
-                    'ffmpeg'
+                    $rootPath . 'binaries/ffmpeg/ffmpeg'
                 );
             },
             ResponseHandler::class => create(ResponseHandler::class),
@@ -97,6 +103,7 @@ class ContainerSetup
                         ConverterType::ARKOS2->value => Arkos2Converter::class,
                         ConverterType::FURNACE->value => FurnaceConverter::class,
                         ConverterType::CHIPNSFX->value => ChipNSfxConverter::class,
+                        ConverterType::NEXTDAW->value => NextDawConverter::class,
                     ]
                 );
             }
